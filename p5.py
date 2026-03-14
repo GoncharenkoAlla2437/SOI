@@ -1,86 +1,100 @@
-from pathlib import Path
-import pandas as pd
 import numpy as np
+import pandas as pd
+from pathlib import Path
+from scipy.stats import norm, chi2
 
+def confidence_intervals():
 
-def basic_statistics():
-    # путь к файлу
+    # путь к Excel
     file_path = Path.home() / "Downloads" / "malaria.xlsx"
-
-    # чтение Excel
     df = pd.read_excel(file_path)
 
-    # 1-й столбец — страны, 2-й — числовые значения
-    countries = df.iloc[:, 0]
-    x = df.iloc[:, 1].dropna().to_numpy(dtype=float)
+    # берем числовые данные (второй столбец)
+    x = df.iloc[:, 1].dropna().to_numpy()
 
     n = len(x)
 
-    # основные характеристики
-    mean_value = np.mean(x)
-    var_biased = np.var(x, ddof=0)
-    var_unbiased = np.var(x, ddof=1)
-    std_value = np.std(x, ddof=1)
-    median_value = np.median(x)
-    mad_value = np.mean(np.abs(x - mean_value))
+    print("\n7. Интервальные оценки числовых характеристик данных\n")
 
-    q1 = np.percentile(x, 25)
-    q3 = np.percentile(x, 75)
-    iqr = q3 - q1
-    quartile_semisum = (q1 + q3) / 2
+    print("Объём выборки n =", n, "\n")
 
-    min_value = np.min(x)
-    max_value = np.max(x)
-    sample_range = max_value - min_value
-    extreme_semisum = (min_value + max_value) / 2
+    # =====================
+    # Среднее
+    # =====================
+    mean = np.mean(x)
+    std = np.std(x, ddof=1)
 
-    # асимметрия и эксцесс по формулам из задания
-    m2 = np.mean((x - mean_value) ** 2)
-    m3 = np.mean((x - mean_value) ** 3)
-    m4 = np.mean((x - mean_value) ** 4)
+    print("Выборочное среднее:")
+    print("x̄ = (1/n) Σ xi")
+    print("x̄ =", mean, "\n")
 
-    skewness = m3 / (m2 ** 1.5)
-    kurtosis = m4 / (m2 ** 2) - 3
+    print("Стандартное отклонение:")
+    print("s = √( Σ(xi − x̄)² / (n − 1) )")
+    print("s =", std, "\n")
 
-    # поиск стран с минимумом и максимумом
-    min_country = countries.iloc[np.argmin(x)]
-    max_country = countries.iloc[np.argmax(x)]
+    # квантиль нормального распределения
+    z = norm.ppf(0.975)
 
-    # вывод
-    print("Основные числовые характеристики")
-    print()
-    print(f"Количество субъектов (n): {n}")
-    print()
-    print(f"Среднее выборочное: {mean_value}")
-    print()
-    print(f"Выборочная дисперсия (смещённая): {var_biased}")
-    print(f"Выборочная дисперсия (несмещённая): {var_unbiased}")
-    print()
-    print(f"Выборочное стандартное отклонение: {std_value}")
-    print()
-    print(f"Медиана: {median_value}")
-    print()
-    print(f"Выборочное абсолютное отклонение: {mad_value}")
-    print()
-    print(f"Q1 (нижний квартиль): {q1}")
-    print(f"Q3 (верхний квартиль): {q3}")
-    print()
-    print(f"Интерквартильная широта (IQR): {iqr}")
-    print()
-    print(f"Полусумма квартилей: {quartile_semisum}")
-    print()
-    print(f"Минимум: {min_value}")
-    print(f"Максимум: {max_value}")
-    print()
-    print(f"Размах выборки: {sample_range}")
-    print()
-    print(f"Полусумма экстремальных элементов: {extreme_semisum}")
-    print()
-    print(f"Выборочная асимметрия: {skewness}")
-    print(f"Выборочный эксцесс: {kurtosis}")
-    print()
+    print("Квантиль стандартного нормального распределения:")
+    print("z₀.₀₂₅ =", z, "\n")
 
-    # дополнительный вывод со странами
-    print("Экстремальные элементы:")
-    print(f"Минимум: {min_value} ({min_country})")
-    print(f"Максимум: {max_value} ({max_country})")
+    # доверительный интервал для среднего
+    margin = z * std / np.sqrt(n)
+
+    ci_mean_low = mean - margin
+    ci_mean_high = mean + margin
+
+    print("Доверительный интервал для математического ожидания:")
+    print("x̄ ± z * s / √n")
+    print("Граница ошибки =", margin)
+    print("Интервал:")
+    print("[", ci_mean_low, ",", ci_mean_high, "]\n")
+
+    # =====================
+    # Дисперсия
+    # =====================
+    var = np.var(x, ddof=1)
+
+    print("Выборочная дисперсия:")
+    print("S² =", var, "\n")
+
+    chi2_low = chi2.ppf(0.025, n - 1)
+    chi2_high = chi2.ppf(0.975, n - 1)
+
+    print("Квантили распределения χ²:")
+    print("χ²₀.₀₂₅ =", chi2_low)
+    print("χ²₀.₉₇₅ =", chi2_high, "\n")
+
+    ci_var_low = (n - 1) * var / chi2_high
+    ci_var_high = (n - 1) * var / chi2_low
+
+    print("Доверительный интервал для дисперсии:")
+    print("[(n-1)S² / χ²₀.₉₇₅ ; (n-1)S² / χ²₀.₀₂₅]")
+    print("[", ci_var_low, ",", ci_var_high, "]\n")
+
+    # =====================
+    # Стандартное отклонение
+    # =====================
+    ci_std_low = np.sqrt(ci_var_low)
+    ci_std_high = np.sqrt(ci_var_high)
+
+    print("Доверительный интервал для стандартного отклонения:")
+    print("[√нижней границы дисперсии ; √верхней границы дисперсии]")
+    print("[", ci_std_low, ",", ci_std_high, "]\n")
+
+    # =====================
+    # Медиана
+    # =====================
+    x_sorted = np.sort(x)
+
+    k = int(np.floor(n / 2 - z * np.sqrt(n) / 2))
+
+    median_low = x_sorted[k - 1]
+    median_high = x_sorted[n - k]
+
+    print("Доверительный интервал для медианы:")
+    print("k =", k)
+    print("Интервал:")
+    print("[", median_low, ",", median_high, "]")
+
+    print("\nИстинная медиана с вероятностью 95% лежит в этом интервале.")
