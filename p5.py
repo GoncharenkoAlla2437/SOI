@@ -5,11 +5,9 @@ from scipy.stats import norm, chi2
 
 def confidence_intervals():
 
-    # путь к Excel
-    file_path = Path.home() / "Downloads" / "malaria.xlsx"
+    file_path =  "malaria.xlsx"
     df = pd.read_excel(file_path, sheet_name="norm")
 
-    # берем числовые данные (второй столбец)
     x = df.iloc[:, 1].dropna().to_numpy()
 
     n = len(x)
@@ -18,9 +16,6 @@ def confidence_intervals():
 
     print("Объём выборки n =", n, "\n")
 
-    # =====================
-    # Среднее
-    # =====================
     mean = np.mean(x)
     std = np.std(x, ddof=1)
 
@@ -32,13 +27,12 @@ def confidence_intervals():
     print("s = √( Σ(xi − x̄)² / (n − 1) )")
     print("s =", std, "\n")
 
-    # квантиль нормального распределения
     z = norm.ppf(0.975)
 
     print("Квантиль стандартного нормального распределения:")
     print("z₀.₀₂₅ =", z, "\n")
 
-    # доверительный интервал для среднего
+
     margin = z * std / np.sqrt(n)
 
     ci_mean_low = mean - margin
@@ -50,9 +44,6 @@ def confidence_intervals():
     print("Интервал:")
     print("[", ci_mean_low, ",", ci_mean_high, "]\n")
 
-    # =====================
-    # Дисперсия
-    # =====================
     var = np.var(x, ddof=1)
 
     print("Выборочная дисперсия:")
@@ -72,9 +63,6 @@ def confidence_intervals():
     print("[(n-1)S² / χ²₀.₉₇₅ ; (n-1)S² / χ²₀.₀₂₅]")
     print("[", ci_var_low, ",", ci_var_high, "]\n")
 
-    # =====================
-    # Стандартное отклонение
-    # =====================
     ci_std_low = np.sqrt(ci_var_low)
     ci_std_high = np.sqrt(ci_var_high)
 
@@ -82,9 +70,6 @@ def confidence_intervals():
     print("[√нижней границы дисперсии ; √верхней границы дисперсии]")
     print("[", ci_std_low, ",", ci_std_high, "]\n")
 
-    # =====================
-    # Медиана
-    # =====================
     x_sorted = np.sort(x)
 
     k = int(np.floor(n / 2 - z * np.sqrt(n) / 2))

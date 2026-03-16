@@ -5,7 +5,7 @@ import numpy as np
 
 def plot_malaria():
     # путь к файлу
-    file_path = Path.home() / "Downloads" / "malaria.xlsx"
+    file_path =  "malaria.xlsx"
     df = pd.read_excel(file_path, sheet_name="norm")
 
     countries = df.iloc[:,0]

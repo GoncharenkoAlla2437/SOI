@@ -6,8 +6,7 @@ from scipy.stats import lognorm, chi2, gaussian_kde
 
 
 def gisto_plot_malaria():
-
-    file_path = Path.home() / "Downloads" / "malaria.xlsx"
+    file_path =  "malaria.xlsx"
     df = pd.read_excel(file_path, sheet_name="norm")
 
     plt.figure(figsize=(8,5))
@@ -27,8 +26,9 @@ def gisto_plot_malaria():
 
 
 def gisto_plot_malaria_KDE():
-    file_path = Path.home() / "Downloads" / "malaria.xlsx"
+    file_path =  "malaria.xlsx"
     df = pd.read_excel(file_path, sheet_name="norm")
+
 
     # числовые данные
     x = df.iloc[:, 1].dropna().to_numpy()
@@ -53,16 +53,14 @@ def gisto_plot_malaria_KDE():
     plt.ylabel("Number of countries")
     plt.title("Histogram with KDE of malaria cases in African countries")
 
-    # шаг делений по оси X = 1 млн
 
     plt.show()
 
 
 def chi_square_lognormal_test():
-    # Чтение данных из Excel
-    df = pd.read_excel(Path.home() / "Downloads" / "malaria.xlsx", sheet_name="norm")
+    file_path =  "malaria.xlsx"
+    df = pd.read_excel(file_path, sheet_name="norm")
 
-    # Берём второй столбец как числовые данные
     x = df.iloc[:, 1].dropna().to_numpy()
 
     # Убираем нули и отрицательные значения, потому что lognormal определён только для x > 0

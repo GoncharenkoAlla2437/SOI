@@ -4,19 +4,13 @@ import numpy as np
 
 
 def basic_statistics():
-    # путь к файлу
-    file_path = Path.home() / "Downloads" / "malaria.xlsx"
-
-    # чтение Excel
+    file_path =  "malaria.xlsx"
     df = pd.read_excel(file_path, sheet_name="norm")
-
-    # 1-й столбец — страны, 2-й — числовые значения
     countries = df.iloc[:, 0]
     x = df.iloc[:, 1].dropna().to_numpy(dtype=float)
 
     n = len(x)
 
-    # основные характеристики
     mean_value = np.mean(x)
     var_biased = np.var(x, ddof=0)
     var_unbiased = np.var(x, ddof=1)
@@ -34,7 +28,6 @@ def basic_statistics():
     sample_range = max_value - min_value
     extreme_semisum = (min_value + max_value) / 2
 
-    # асимметрия и эксцесс по формулам из задания
     m2 = np.mean((x - mean_value) ** 2)
     m3 = np.mean((x - mean_value) ** 3)
     m4 = np.mean((x - mean_value) ** 4)
@@ -42,7 +35,6 @@ def basic_statistics():
     skewness = m3 / (m2 ** 1.5)
     kurtosis = m4 / (m2 ** 2) - 3
 
-    # поиск стран с минимумом и максимумом
     min_country = countries.iloc[np.argmin(x)]
     max_country = countries.iloc[np.argmax(x)]
 
