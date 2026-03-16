@@ -1,86 +1,66 @@
-import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
 from pathlib import Path
 import pandas as pd
-from scipy.stats import lognorm, chi2
-
-from pathlib import Path
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy.stats import gaussian_kde
+from scipy.stats import lognorm, chi2, gaussian_kde
 
 
 def gisto_plot_malaria():
 
     file_path = Path.home() / "Downloads" / "malaria.xlsx"
-    df = pd.read_excel(file_path)
+    df = pd.read_excel(file_path, sheet_name="norm")
 
     plt.figure(figsize=(8,5))
 
     x = df.iloc[:, 1].dropna().to_numpy()
-    x = x / 1_000_000
 
-    bins = np.arange(0, x.max() + 1, 1)
 
-    plt.hist(x, bins=bins, edgecolor="black")
+    plt.hist(x, edgecolor="black")
 
     plt.title("Histogram of Malaria Cases")
-    plt.xlabel("Malaria cases (millions)")
+    plt.xlabel("Malaria cases")
     plt.ylabel("Number of countries")
 
     plt.grid(axis="y")
 
     plt.show()
 
-from pathlib import Path
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy.stats import gaussian_kde
-
 
 def gisto_plot_malaria_KDE():
     file_path = Path.home() / "Downloads" / "malaria.xlsx"
-    df = pd.read_excel(file_path)
+    df = pd.read_excel(file_path, sheet_name="norm")
 
     # числовые данные
     x = df.iloc[:, 1].dropna().to_numpy()
 
-    # перевод в миллионы
-    x_millions = x / 1_000_000
-
     plt.figure(figsize=(8, 5))
 
     # интервалы с шагом 1 млн
-    bins = np.arange(0, x_millions.max() + 1, 1)
 
     # гистограмма (количество стран)
-    counts, bins, _ = plt.hist(x_millions, bins=bins, edgecolor="black")
+    counts, bins, _ = plt.hist(x, edgecolor="black")
 
     # KDE
-    kde = gaussian_kde(x_millions)
-    x_kde = np.linspace(x_millions.min(), x_millions.max(), 500)
+    kde = gaussian_kde(x)
+    x_kde = np.linspace(x.min(), x.max(), 500)
 
     # масштабирование KDE под количество стран
-    kde_scaled = kde(x_kde) * len(x_millions) * (bins[1] - bins[0])
+    kde_scaled = kde(x_kde) * len(x) * (bins[1] - bins[0])
 
     plt.plot(x_kde, kde_scaled, color="red", linewidth=2)
 
-    plt.xlabel("Malaria cases (millions)")
+    plt.xlabel("Malaria cases")
     plt.ylabel("Number of countries")
     plt.title("Histogram with KDE of malaria cases in African countries")
 
     # шаг делений по оси X = 1 млн
-    plt.xticks(np.arange(0, x_millions.max() + 1, 1))
 
     plt.show()
 
 
 def chi_square_lognormal_test():
     # Чтение данных из Excel
-    df = pd.read_excel(Path.home() / "Downloads" / "malaria.xlsx")
+    df = pd.read_excel(Path.home() / "Downloads" / "malaria.xlsx", sheet_name="norm")
 
     # Берём второй столбец как числовые данные
     x = df.iloc[:, 1].dropna().to_numpy()

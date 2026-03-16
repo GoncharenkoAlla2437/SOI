@@ -8,7 +8,7 @@ def basic_statistics():
     file_path = Path.home() / "Downloads" / "malaria.xlsx"
 
     # чтение Excel
-    df = pd.read_excel(file_path)
+    df = pd.read_excel(file_path, sheet_name="norm")
 
     # 1-й столбец — страны, 2-й — числовые значения
     countries = df.iloc[:, 0]
@@ -69,8 +69,8 @@ def basic_statistics():
     print()
     print(f"Полусумма квартилей: {quartile_semisum}")
     print()
-    print(f"Минимум: {min_value}")
-    print(f"Максимум: {max_value}")
+    print(f"Минимум: {min_value} ({min_country})")
+    print(f"Максимум: {max_value} ({max_country})")
     print()
     print(f"Размах выборки: {sample_range}")
     print()
@@ -79,8 +79,3 @@ def basic_statistics():
     print(f"Выборочная асимметрия: {skewness}")
     print(f"Выборочный эксцесс: {kurtosis}")
     print()
-
-    # дополнительный вывод со странами
-    print("Экстремальные элементы:")
-    print(f"Минимум: {min_value} ({min_country})")
-    print(f"Максимум: {max_value} ({max_country})")

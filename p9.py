@@ -6,7 +6,7 @@ def additional_calculations() -> None:
     # путь к файлу (как в твоём пункте с графиком)
     file_path = Path.home() / "Downloads" / "malaria.xlsx"
 
-    df = pd.read_excel(file_path)
+    df = pd.read_excel(file_path, sheet_name="norm")
 
     # извлекаем столбцы
     countries = df.iloc[:, 0]

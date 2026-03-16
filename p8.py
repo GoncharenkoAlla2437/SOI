@@ -7,10 +7,8 @@ def build_boxplot():
 
     # путь к Excel
     file_path = Path.home() / "Downloads" / "malaria.xlsx"
-    df = pd.read_excel(file_path)
+    df = pd.read_excel(file_path, sheet_name="norm")
 
-    # чтение данных
-    df = pd.read_excel(file_path)
 
     # берём числовой столбец (количество случаев)
     data = df.iloc[:, 1]

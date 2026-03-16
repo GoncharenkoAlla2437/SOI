@@ -7,14 +7,14 @@ def confidence_intervals():
 
     # путь к Excel
     file_path = Path.home() / "Downloads" / "malaria.xlsx"
-    df = pd.read_excel(file_path)
+    df = pd.read_excel(file_path, sheet_name="norm")
 
     # берем числовые данные (второй столбец)
     x = df.iloc[:, 1].dropna().to_numpy()
 
     n = len(x)
 
-    print("\n7. Интервальные оценки числовых характеристик данных\n")
+    print("\n Интервальные оценки числовых характеристик данных\n")
 
     print("Объём выборки n =", n, "\n")
 
